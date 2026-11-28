@@ -117,7 +117,10 @@ fun DashboardScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Box(
                             modifier = Modifier
                                 .size(44.dp)
@@ -137,19 +140,24 @@ fun DashboardScreen(
                             )
                         }
                         Spacer(modifier = Modifier.width(12.dp))
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "CALLBOOST",
                                 style = MaterialTheme.typography.headlineMedium,
-                                color = CallBoostTextPrimary
+                                color = CallBoostTextPrimary,
+                                maxLines = 1
                             )
                             Text(
-                                text = "Call Audio & DSP Engineering v0.1.0",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = CallBoostTextSecondary
+                                text = "Call Audio & DSP Engine v0.1.0",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = CallBoostTextSecondary,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                         }
                     }
+
+                    Spacer(modifier = Modifier.width(10.dp))
 
                     StatusPillBadge(
                         statusLabel = uiState.dashboardStatusLabel,

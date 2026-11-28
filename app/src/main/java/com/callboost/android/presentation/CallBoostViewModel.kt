@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
 
 enum class CallBoostDestination(val route: String, val label: String) {
     DASHBOARD("dashboard", "Dashboard"),
-    PROFILES("profiles", "Profiles & Lab"),
+    PROFILES("profiles", "Profiles"),
     DIAGNOSTICS("diagnostics", "Diagnostics"),
     PERMISSIONS("permissions", "Permissions"),
     SETTINGS("settings", "Settings")

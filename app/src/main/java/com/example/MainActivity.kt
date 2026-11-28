@@ -176,7 +176,10 @@ fun CallBoostRootApp(
                                 label = {
                                     Text(
                                         text = item.destination.label,
-                                        style = MaterialTheme.typography.labelSmall
+                                        style = MaterialTheme.typography.bodySmall,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
                                 },
                                 colors = NavigationBarItemDefaults.colors(
