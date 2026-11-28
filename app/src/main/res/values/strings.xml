@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">CallBoost</string>
+    <string name="app_tagline">Call Audio &amp; DSP Engineering Engine</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_profiles">Profiles &amp; Lab</string>
+    <string name="nav_diagnostics">Diagnostics</string>
+    <string name="nav_permissions">Permissions</string>
+    <string name="nav_settings">Settings</string>
+    <string name="status_monitoring">Monitoring</string>
+    <string name="status_call_detected">Call Detected</string>
+    <string name="status_active_call">Active Call</string>
+    <string name="status_enhancement_available">Enhancement Available</string>
+    <string name="status_experimental">Experimental</string>
+    <string name="status_unsupported">Unsupported</string>
+    <string name="status_permission_required">Permission Required</string>
+    <string name="status_service_paused">Service Paused</string>
+    <string name="notification_channel_name">CallBoost Session Monitor</string>
+    <string name="notification_channel_desc">Displays active voice call enhancement status and DSP diagnostics</string>
+    <string name="privacy_notice_title">Zero-Recording Privacy Architecture</string>
+    <string name="privacy_notice_body">CallBoost never records microphone audio, phone calls, or personal messages. All telephony and notification metadata is processed strictly in local volatile memory to detect call start and end events.</string>
+</resources>

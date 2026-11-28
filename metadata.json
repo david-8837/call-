@@ -1,0 +1,6 @@
+{
+  "name": "CallBoost",
+  "description": "Android call audio enhancement, device routing, and experimental DSP diagnostic engine.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
