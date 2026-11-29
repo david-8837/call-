@@ -137,18 +137,18 @@ class CallBoostRobolectricTest {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun `CallSessionManager toggleManualCallMode activates and restores session`() = runTest {
+    fun `CallSessionManager toggleManualCallSession activates and restores session`() = runTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         audioManager.setStreamVolume(AudioManager.STREAM_VOICE_CALL, 2, 0)
 
         val testDispatcher = StandardTestDispatcher(testScheduler)
         val sessionManager = CallSessionManager(context, dispatcher = testDispatcher)
-        sessionManager.toggleManualCallMode()
+        sessionManager.toggleManualCallSession()
         advanceUntilIdle()
         assertEquals(CallSessionLifecycleState.MONITORING, sessionManager.session.value.callState)
 
-        sessionManager.toggleManualCallMode()
+        sessionManager.toggleManualCallSession()
         advanceUntilIdle()
         assertEquals(CallSessionLifecycleState.IDLE, sessionManager.session.value.callState)
         assertEquals(2, audioManager.getStreamVolume(AudioManager.STREAM_VOICE_CALL))
