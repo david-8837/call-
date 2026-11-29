@@ -1,5 +1,6 @@
-package com.example
+package com.callboost.android
 
+import android.app.Application
 import android.content.Context
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -14,8 +15,13 @@ import com.callboost.android.audio.VolumeController
 import com.callboost.android.data.models.DeviceCategory
 import com.callboost.android.detection.SimTelephonyState
 import com.callboost.android.device.AudioDeviceManager
+import com.callboost.android.presentation.CallBoostViewModel
 import com.callboost.android.session.CallSessionLifecycleState
 import com.callboost.android.session.CallSessionManager
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -26,7 +32,7 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w411dp-h891dp")
-class ExampleRobolectricTest {
+class CallBoostRobolectricTest {
 
     @get:Rule
     val composeTestRule = createAndroidComposeRule<MainActivity>()
@@ -86,24 +92,68 @@ class ExampleRobolectricTest {
         )
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun `CallSessionManager transitions through SIM Ringing, OffHook, and Idle with volume restoration`() {
+    fun `CallSessionManager transitions through SIM Ringing, OffHook, and Idle with volume restoration`() = runTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         audioManager.setStreamVolume(AudioManager.STREAM_VOICE_CALL, 2, 0)
 
-        val sessionManager = CallSessionManager(context)
+        val testDispatcher = StandardTestDispatcher(testScheduler)
+        val sessionManager = CallSessionManager(context, dispatcher = testDispatcher)
         assertEquals(CallSessionLifecycleState.IDLE, sessionManager.session.value.callState)
 
         sessionManager.onSimTelephonyStateChanged(SimTelephonyState.RINGING)
         assertEquals(CallSessionLifecycleState.RINGING, sessionManager.session.value.callState)
 
         sessionManager.onSimTelephonyStateChanged(SimTelephonyState.OFFHOOK)
-        composeTestRule.waitForIdle()
+        advanceUntilIdle()
         assertEquals(CallSessionLifecycleState.MONITORING, sessionManager.session.value.callState)
 
         val maxVol = audioManager.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL)
         assertEquals(maxVol, audioManager.getStreamVolume(AudioManager.STREAM_VOICE_CALL))
+
+        sessionManager.onSimTelephonyStateChanged(SimTelephonyState.IDLE)
+        advanceUntilIdle()
+        assertEquals(CallSessionLifecycleState.IDLE, sessionManager.session.value.callState)
+        assertEquals(2, audioManager.getStreamVolume(AudioManager.STREAM_VOICE_CALL))
+
+        sessionManager.release()
+    }
+
+    @Test
+    fun `VolumeController applies percentage target when autoMax is false`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val volumeController = VolumeController(context)
+
+        audioManager.setStreamVolume(AudioManager.STREAM_VOICE_CALL, 1, 0)
+        val result = volumeController.applyPermittedCallVolume(autoMax = false, targetPercent = 50)
+        assertTrue(result.isSuccess)
+
+        val state = volumeController.refreshState()
+        assertTrue(state.currentCallVolume in state.minCallVolume..state.maxCallVolume)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `CallSessionManager toggleManualCallMode activates and restores session`() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        audioManager.setStreamVolume(AudioManager.STREAM_VOICE_CALL, 2, 0)
+
+        val testDispatcher = StandardTestDispatcher(testScheduler)
+        val sessionManager = CallSessionManager(context, dispatcher = testDispatcher)
+        sessionManager.toggleManualCallMode()
+        advanceUntilIdle()
+        assertEquals(CallSessionLifecycleState.MONITORING, sessionManager.session.value.callState)
+
+        sessionManager.toggleManualCallMode()
+        advanceUntilIdle()
+        assertEquals(CallSessionLifecycleState.IDLE, sessionManager.session.value.callState)
+        assertEquals(2, audioManager.getStreamVolume(AudioManager.STREAM_VOICE_CALL))
+
+        sessionManager.release()
     }
 
     @Test
@@ -143,5 +193,16 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("nav_settings").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Engine & Detection Preferences").assertIsDisplayed()
+    }
+
+    @Test
+    fun `CallBoostViewModel initializes state and releases sessionManager cleanly`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val viewModel = CallBoostViewModel(app)
+
+        assertEquals(CallSessionLifecycleState.IDLE, viewModel.uiState.value.activeSession.callState)
+        assertEquals(3, viewModel.uiState.value.profiles.size)
+
+        viewModel.sessionManager.release()
     }
 }

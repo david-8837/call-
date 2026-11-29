@@ -8,10 +8,12 @@ import android.media.audiofx.DynamicsProcessing
 import android.media.audiofx.LoudnessEnhancer
 import com.callboost.android.core.logging.DiagnosticLogger
 import com.callboost.android.data.models.CompatibilityStatus
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -51,9 +53,11 @@ data class DspTelemetryState(
  *    on their wired IEMs in real time.
  * 3. Global Session 0 Output Mix compatibility probe with full exception capture and transparent reporting.
  */
-class DspProcessor {
+class DspProcessor(
+    dispatcher: CoroutineDispatcher = Dispatchers.Default
+) {
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
 
     private val _state = MutableStateFlow(DspTelemetryState())
     val state: StateFlow<DspTelemetryState> = _state.asStateFlow()
@@ -571,5 +575,14 @@ class DspProcessor {
             dp.setLimiterAllChannelsTo(limiter)
         } catch (_: Throwable) {
         }
+    }
+
+    /**
+     * Releases active DSP effects, stops any running test player, and cancels the internal scope.
+     */
+    fun release() {
+        stopInternalVoiceTestPlayer()
+        releaseCallSessionDsp()
+        scope.cancel()
     }
 }

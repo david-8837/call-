@@ -55,18 +55,18 @@ import com.callboost.android.core.permissions.PermissionStatusSnapshot
 import com.callboost.android.presentation.components.SectionHeader
 import com.callboost.android.presentation.components.SemanticTagBadge
 import com.callboost.android.presentation.components.TechnicalCard
-import com.example.ui.theme.CallBoostBorder
-import com.example.ui.theme.CallBoostElevatedSurface
-import com.example.ui.theme.CallBoostError
-import com.example.ui.theme.CallBoostErrorContainer
-import com.example.ui.theme.CallBoostPrimaryAccent
-import com.example.ui.theme.CallBoostPrimaryContainer
-import com.example.ui.theme.CallBoostSuccess
-import com.example.ui.theme.CallBoostSuccessContainer
-import com.example.ui.theme.CallBoostTextPrimary
-import com.example.ui.theme.CallBoostTextSecondary
-import com.example.ui.theme.CallBoostWarning
-import com.example.ui.theme.CallBoostWarningContainer
+import com.callboost.android.ui.theme.CallBoostBorder
+import com.callboost.android.ui.theme.CallBoostElevatedSurface
+import com.callboost.android.ui.theme.CallBoostError
+import com.callboost.android.ui.theme.CallBoostErrorContainer
+import com.callboost.android.ui.theme.CallBoostPrimaryAccent
+import com.callboost.android.ui.theme.CallBoostPrimaryContainer
+import com.callboost.android.ui.theme.CallBoostSuccess
+import com.callboost.android.ui.theme.CallBoostSuccessContainer
+import com.callboost.android.ui.theme.CallBoostTextPrimary
+import com.callboost.android.ui.theme.CallBoostTextSecondary
+import com.callboost.android.ui.theme.CallBoostWarning
+import com.callboost.android.ui.theme.CallBoostWarningContainer
 
 /**
  * Dedicated Permission Onboarding Screen (Section 9 & Section 10.B).

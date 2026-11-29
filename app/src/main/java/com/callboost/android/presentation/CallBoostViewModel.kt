@@ -352,9 +352,7 @@ class CallBoostViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     override fun onCleared() {
-        sessionManager.audioEngine.dspProcessor.stopInternalVoiceTestPlayer()
-        sessionManager.audioEngine.deviceManager.stopMonitoring()
-        sessionManager.simCallDetector.stopListening()
+        sessionManager.release()
         super.onCleared()
     }
 }

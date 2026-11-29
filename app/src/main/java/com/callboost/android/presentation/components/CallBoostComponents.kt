@@ -43,20 +43,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.callboost.android.data.models.DashboardStatusLabel
 import com.callboost.android.data.models.DeviceCategory
-import com.example.ui.theme.CallBoostBorder
-import com.example.ui.theme.CallBoostElevatedSurface
-import com.example.ui.theme.CallBoostError
-import com.example.ui.theme.CallBoostErrorContainer
-import com.example.ui.theme.CallBoostPrimaryAccent
-import com.example.ui.theme.CallBoostPrimaryContainer
-import com.example.ui.theme.CallBoostSuccess
-import com.example.ui.theme.CallBoostSuccessContainer
-import com.example.ui.theme.CallBoostSurface
-import com.example.ui.theme.CallBoostTextMuted
-import com.example.ui.theme.CallBoostTextPrimary
-import com.example.ui.theme.CallBoostTextSecondary
-import com.example.ui.theme.CallBoostWarning
-import com.example.ui.theme.CallBoostWarningContainer
+import com.callboost.android.ui.theme.CallBoostBorder
+import com.callboost.android.ui.theme.CallBoostElevatedSurface
+import com.callboost.android.ui.theme.CallBoostMotion
+import com.callboost.android.ui.theme.rememberReducedMotion
+import com.callboost.android.ui.theme.CallBoostError
+import com.callboost.android.ui.theme.CallBoostErrorContainer
+import com.callboost.android.ui.theme.CallBoostPrimaryAccent
+import com.callboost.android.ui.theme.CallBoostPrimaryContainer
+import com.callboost.android.ui.theme.CallBoostSuccess
+import com.callboost.android.ui.theme.CallBoostSuccessContainer
+import com.callboost.android.ui.theme.CallBoostSurface
+import com.callboost.android.ui.theme.CallBoostTextMuted
+import com.callboost.android.ui.theme.CallBoostTextPrimary
+import com.callboost.android.ui.theme.CallBoostTextSecondary
+import com.callboost.android.ui.theme.CallBoostWarning
+import com.callboost.android.ui.theme.CallBoostWarningContainer
 
 /**
  * Technical surface card with subtle border and optional header accent bar.
@@ -69,14 +71,24 @@ fun TechnicalCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val containerColor = if (elevated) CallBoostElevatedSurface else CallBoostSurface
-    val borderColor = accentBorderColor ?: CallBoostBorder
+    val animatedBorderColor by animateColorAsState(
+        targetValue = accentBorderColor ?: CallBoostBorder,
+        animationSpec = CallBoostMotion.fluidSpring(),
+        label = "cardBorder"
+    )
+    val borderBrush = Brush.verticalGradient(
+        colors = listOf(
+            if (accentBorderColor != null) animatedBorderColor else Color.White.copy(alpha = 0.10f),
+            animatedBorderColor.copy(alpha = 0.85f)
+        )
+    )
 
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = BorderStroke(1.dp, borderColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (elevated) 4.dp else 0.dp)
+        border = BorderStroke(1.dp, borderBrush),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (elevated) 6.dp else 0.dp)
     ) {
         Column(
             modifier = Modifier
@@ -106,8 +118,16 @@ fun StatusPillBadge(
         DashboardStatusLabel.SERVICE_PAUSED -> Triple(CallBoostElevatedSurface, CallBoostTextMuted, CallBoostTextSecondary)
     }
 
-    val animatedBg by animateColorAsState(targetValue = bgColor, label = "pillBg")
-    val animatedDot by animateColorAsState(targetValue = dotColor, label = "pillDot")
+    val animatedBg by animateColorAsState(
+        targetValue = bgColor,
+        animationSpec = CallBoostMotion.fluidSpring(),
+        label = "pillBg"
+    )
+    val animatedDot by animateColorAsState(
+        targetValue = dotColor,
+        animationSpec = CallBoostMotion.fluidSpring(),
+        label = "pillDot"
+    )
 
     Surface(
         modifier = modifier,
@@ -195,11 +215,15 @@ fun SegmentedSignalMeter(
             } else {
                 true
             }
-            val segmentColor = when {
-                isExperimentalSegment -> CallBoostWarning
-                isLit -> activeColor
-                else -> CallBoostBorder.copy(alpha = 0.55f)
-            }
+            val segmentColor by animateColorAsState(
+                targetValue = when {
+                    isExperimentalSegment -> CallBoostWarning
+                    isLit -> activeColor
+                    else -> CallBoostBorder.copy(alpha = 0.55f)
+                },
+                animationSpec = CallBoostMotion.snappySpring(),
+                label = "segmentColor$i"
+            )
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -304,11 +328,14 @@ fun GainBarIndicator(
     color: Color,
     modifier: Modifier = Modifier
 ) {
+    val reducedMotion = rememberReducedMotion()
+    val clamped = fraction.coerceIn(0f, 1f)
     val animatedFraction by animateFloatAsState(
-        targetValue = fraction.coerceIn(0f, 1f),
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        targetValue = clamped,
+        animationSpec = CallBoostMotion.fluidSpring(),
         label = "gainFraction"
     )
+    val displayFraction = if (reducedMotion) clamped else animatedFraction
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -319,7 +346,7 @@ fun GainBarIndicator(
     ) {
         Box(
             modifier = Modifier
-                .fillMaxWidth(animatedFraction)
+                .fillMaxWidth(displayFraction)
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(4.dp))
                 .background(color)

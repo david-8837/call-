@@ -12,8 +12,8 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import com.callboost.android.core.logging.DiagnosticLogger
-import com.example.MainActivity
-import com.example.R
+import com.callboost.android.MainActivity
+import com.callboost.android.R
 
 /**
  * Policy-compliant background monitoring service (Section 8 / Milestone 8).

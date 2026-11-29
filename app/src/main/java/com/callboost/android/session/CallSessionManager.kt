@@ -14,9 +14,11 @@ import com.callboost.android.detection.SimTelephonyState
 import com.callboost.android.detection.VoipCallDetector
 import com.callboost.android.detection.VoipCallEvent
 import com.callboost.android.device.DeviceProfileDefaults
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,10 +35,11 @@ import java.util.UUID
  */
 class CallSessionManager(
     context: Context,
-    val audioEngine: AudioEngine = AudioEngine(context)
+    val audioEngine: AudioEngine = AudioEngine(context),
+    dispatcher: CoroutineDispatcher = Dispatchers.Main.immediate
 ) {
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
 
     @Volatile
     private var currentSettings: AppSettings = AppSettings()
@@ -398,5 +401,15 @@ class CallSessionManager(
                 statusNote = reason
             )
         }
+    }
+
+    /**
+     * Stops detectors, releases audio/DSP resources, and cancels the session coroutine scope.
+     */
+    fun release() {
+        simCallDetector.stopListening()
+        audioEngine.deviceManager.stopMonitoring()
+        audioEngine.dspProcessor.release()
+        scope.cancel()
     }
 }

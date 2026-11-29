@@ -1,4 +1,4 @@
-package com.example
+package com.callboost.android
 
 import android.app.Notification
 import android.media.AudioDeviceInfo
@@ -18,7 +18,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class ExampleUnitTest {
+class CallDetectionAndSessionTest {
 
     @Test
     fun `CallSource maps all 7 supported VoIP packages accurately`() {

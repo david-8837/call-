@@ -1,4 +1,4 @@
-package com.example
+package com.callboost.android
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -9,13 +9,18 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
@@ -49,7 +54,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -62,14 +70,16 @@ import com.callboost.android.presentation.diagnostics.DiagnosticsScreen
 import com.callboost.android.presentation.onboarding.OnboardingScreen
 import com.callboost.android.presentation.profiles.ProfilesScreen
 import com.callboost.android.presentation.settings.SettingsScreen
-import com.example.ui.theme.CallBoostBackground
-import com.example.ui.theme.CallBoostError
-import com.example.ui.theme.CallBoostPrimaryAccent
-import com.example.ui.theme.CallBoostPrimaryContainer
-import com.example.ui.theme.CallBoostSurface
-import com.example.ui.theme.CallBoostTextPrimary
-import com.example.ui.theme.CallBoostTextSecondary
-import com.example.ui.theme.CallBoostTheme
+import com.callboost.android.ui.theme.CallBoostBackground
+import com.callboost.android.ui.theme.CallBoostError
+import com.callboost.android.ui.theme.CallBoostPrimaryAccent
+import com.callboost.android.ui.theme.CallBoostPrimaryContainer
+import com.callboost.android.ui.theme.CallBoostSurface
+import com.callboost.android.ui.theme.CallBoostTextPrimary
+import com.callboost.android.ui.theme.CallBoostTextSecondary
+import com.callboost.android.ui.theme.CallBoostTheme
+import com.callboost.android.ui.theme.CallBoostMotion
+import com.callboost.android.ui.theme.rememberReducedMotion
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -129,6 +139,8 @@ fun CallBoostRootApp(
     viewModel: CallBoostViewModel
 ) {
     var currentDestination by rememberSaveable { mutableStateOf(CallBoostDestination.DASHBOARD) }
+    val haptics = LocalHapticFeedback.current
+    val reducedMotion = rememberReducedMotion()
 
     // Mandatory BackHandler for non-home destinations
     BackHandler(enabled = currentDestination != CallBoostDestination.DASHBOARD) {
@@ -144,19 +156,31 @@ fun CallBoostRootApp(
             contentWindowInsets = WindowInsets.safeDrawing,
             bottomBar = {
                 if (!useNavigationRail) {
-                    NavigationBar(
-                        containerColor = CallBoostSurface,
-                        tonalElevation = 0.dp
-                    ) {
-                        NAV_ITEMS.forEach { item ->
-                            val isSelected = currentDestination == item.destination
-                            val showMissingPermBadge =
-                                item.destination == CallBoostDestination.PERMISSIONS &&
-                                    !uiState.permissions.allCoreGranted
+                    Column {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(0.5.dp)
+                                .background(Color.White.copy(alpha = 0.08f))
+                        )
+                        NavigationBar(
+                            containerColor = CallBoostSurface.copy(alpha = 0.88f),
+                            tonalElevation = 0.dp
+                        ) {
+                            NAV_ITEMS.forEach { item ->
+                                val isSelected = currentDestination == item.destination
+                                val showMissingPermBadge =
+                                    item.destination == CallBoostDestination.PERMISSIONS &&
+                                        !uiState.permissions.allCoreGranted
 
-                            NavigationBarItem(
-                                selected = isSelected,
-                                onClick = { currentDestination = item.destination },
+                                NavigationBarItem(
+                                    selected = isSelected,
+                                    onClick = {
+                                        if (!isSelected) {
+                                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            currentDestination = item.destination
+                                        }
+                                    },
                                 icon = {
                                     BadgedBox(
                                         badge = {
@@ -191,6 +215,7 @@ fun CallBoostRootApp(
                                 ),
                                 modifier = Modifier.testTag("nav_${item.destination.route}")
                             )
+                        }
                         }
                     }
                 }
@@ -244,8 +269,16 @@ fun CallBoostRootApp(
                         AnimatedContent(
                             targetState = currentDestination,
                             transitionSpec = {
-                                fadeIn(animationSpec = tween(180)) togetherWith
-                                    fadeOut(animationSpec = tween(140))
+                                if (reducedMotion) {
+                                    fadeIn(animationSpec = tween(150)) togetherWith
+                                        fadeOut(animationSpec = tween(120))
+                                } else {
+                                    (fadeIn(animationSpec = CallBoostMotion.fluidSpring()) +
+                                        scaleIn(
+                                            initialScale = 0.985f,
+                                            animationSpec = CallBoostMotion.fluidSpring()
+                                        )) togetherWith fadeOut(animationSpec = tween(120))
+                                }
                             },
                             label = "screenTransition"
                         ) { destination ->
