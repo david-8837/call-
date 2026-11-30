@@ -1,8 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:width="66dp"
-        android:height="66dp"
-        android:drawable="@drawable/img_callboost_icon_1795838526714"
-        android:gravity="center" />
-</layer-list>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle circular ring inside adaptive safe zone -->
+    <path
+        android:fillColor="#141923"
+        android:pathData="M54,24A30,30 0 1,0 54,84A30,30 0 1,0 54,24Z"
+        android:strokeWidth="1.5"
+        android:strokeColor="#263040" />
+
+    <!-- 5-band precision audio / voice presence waveform bars -->
+    <path
+        android:fillColor="#5B9CFF"
+        android:pathData="M37,48a2,2 0 0,1 4,0v12a2,2 0 0,1 -4,0z" />
+    <path
+        android:fillColor="#5B9CFF"
+        android:pathData="M45,40a2,2 0 0,1 4,0v28a2,2 0 0,1 -4,0z" />
+    <path
+        android:fillColor="#F4F6FA"
+        android:pathData="M52,33a2,2 0 0,1 4,0v42a2,2 0 0,1 -4,0z" />
+    <path
+        android:fillColor="#36C98F"
+        android:pathData="M59,40a2,2 0 0,1 4,0v28a2,2 0 0,1 -4,0z" />
+    <path
+        android:fillColor="#5B9CFF"
+        android:pathData="M67,48a2,2 0 0,1 4,0v12a2,2 0 0,1 -4,0z" />
+</vector>
